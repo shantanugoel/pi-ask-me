@@ -1,6 +1,6 @@
 {
   "name": "pi-ask-me",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A unique question/interview tool for pi coding agent with branched chats within the question interface",
   "type": "module",
   "author": "Shantanu Goel <npm@shantanugoel.com>",

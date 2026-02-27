@@ -469,6 +469,30 @@ export default function askMeExtension(pi: ExtensionAPI) {
 					}
 				}
 
+				function pushWrappedWithPrefix(
+					lines: string[],
+					text: string,
+					width: number,
+					prefixText: string,
+					prefixStyled: string,
+					color: (s: string) => string,
+				) {
+					const indent = prefixText.length;
+					const wrapWidth = Math.max(1, width - indent);
+					const paragraphs = text.split("\n");
+					for (const paragraph of paragraphs) {
+						if (!paragraph.trim()) {
+							lines.push("");
+							continue;
+						}
+						const wrapped = wrapTextWithAnsi(color(paragraph), wrapWidth);
+						for (let i = 0; i < wrapped.length; i += 1) {
+							const prefix = i === 0 ? prefixStyled : " ".repeat(indent);
+							lines.push(truncateToWidth(`${prefix}${wrapped[i]}`, width));
+						}
+					}
+				}
+
 				function render(width: number): string[] {
 					if (cachedLines && cachedWidth === width) return cachedLines;
 
@@ -524,8 +548,14 @@ export default function askMeExtension(pi: ExtensionAPI) {
 							const answer = answers.get(question.id);
 							if (!answer) continue;
 							const prefix = answer.wasCustom ? "(wrote) " : "";
-							add(
-								`${theme.fg("muted", ` ${question.label}: `)}${theme.fg("text", `${prefix}${answer.label}`)}`,
+							const labelPrefix = ` ${question.label}: `;
+							pushWrappedWithPrefix(
+								lines,
+								`${prefix}${answer.label}`,
+								width,
+								labelPrefix,
+								theme.fg("muted", labelPrefix),
+								(s) => theme.fg("text", s),
 							);
 						}
 						lines.push("");
@@ -536,33 +566,52 @@ export default function askMeExtension(pi: ExtensionAPI) {
 								.filter((question) => !answers.has(question.id))
 								.map((question) => question.label)
 								.join(", ");
-							add(theme.fg("warning", ` Unanswered: ${missing}`));
+							pushWrapped(lines, `Unanswered: ${missing}`, width, 1, (s) => theme.fg("warning", s));
 						}
 					} else {
 						const question = currentQuestion();
 						const opts = currentOptions();
 						if (question) {
-							add(theme.fg("text", ` ${question.prompt}`));
+							pushWrapped(lines, question.prompt, width, 1, (s) => theme.fg("text", s));
 							const answer = answers.get(question.id);
 							if (answer) {
 								const prefix = answer.wasCustom ? "(wrote) " : "";
-								add(
-									theme.fg(
-										"muted",
-										` Current: ${prefix}${answer.label}`,
-									),
+								const currentPrefix = " Current: ";
+								pushWrappedWithPrefix(
+									lines,
+									`${prefix}${answer.label}`,
+									width,
+									currentPrefix,
+									theme.fg("muted", currentPrefix),
+									(s) => theme.fg("muted", s),
 								);
 							}
 							lines.push("");
 							for (let i = 0; i < opts.length; i += 1) {
 								const opt = opts[i];
 								const selected = i === optionIndex;
-								const prefix = selected ? theme.fg("accent", "> ") : "  ";
-								const label = opt.kind === "option" ? opt.label : opt.label;
+								const prefixText = selected ? "> " : "  ";
+								const prefixStyled = selected ? theme.fg("accent", prefixText) : prefixText;
+								const label = opt.label;
 								const color = selected ? "accent" : "text";
-								add(prefix + theme.fg(color, `${i + 1}. ${label}`));
+								pushWrappedWithPrefix(
+									lines,
+									`${i + 1}. ${label}`,
+									width,
+									prefixText,
+									prefixStyled,
+									(s) => theme.fg(color, s),
+								);
 								if (opt.kind === "option" && opt.description) {
-									add(`     ${theme.fg("muted", opt.description)}`);
+									const descPrefix = "     ";
+									pushWrappedWithPrefix(
+										lines,
+										opt.description,
+										width,
+										descPrefix,
+										theme.fg("muted", descPrefix),
+										(s) => theme.fg("muted", s),
+									);
 								}
 							}
 							if (inputMode) {
