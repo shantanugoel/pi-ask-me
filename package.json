@@ -1,0 +1,47 @@
+{
+  "name": "pi-ask-me",
+  "version": "0.1.0",
+  "description": "A unique question/interview tool for pi coding agent with branched chats within the question interface",
+  "type": "module",
+  "author": "Shantanu Goel <npm@shantanugoel.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shantanugoel/pi-ask-me.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shantanugoel/pi-ask-me/issues"
+  },
+  "homepage": "https://github.com/shantanugoel/pi-ask-me#readme",
+  "main": "./index.ts",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "interview",
+    "ask-me",
+    "questions",
+    "tui"
+  ],
+  "pi": {
+    "extensions": ["./index.ts"]
+  },
+  "files": [
+    "index.ts",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "@mariozechner/pi-coding-agent": "^0.55.1",
+    "@mariozechner/pi-tui": "^0.55.1",
+    "@sinclair/typebox": "^0.34.48"
+  },
+  "scripts": {
+    "build": "echo 'no build required'",
+    "check": "echo 'no checks configured'"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
